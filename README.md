@@ -58,4 +58,3 @@ The project utilizes a custom `generateVisitorId` utility that aggregates hardwa
 
 - **Source Code:** [fingerprinting.ts](./utils/fingerprinting.ts)
 - **App Entry:** [App.tsx](./App.tsx)
-
