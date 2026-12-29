@@ -2,6 +2,7 @@
 
 ![React and TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6)
 ![Runs in the browser](https://img.shields.io/badge/runs-in%20the%20browser-brightgreen)
+[![MIT license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Can a website recognize you without cookies? This page shows it on your own computer. It reads what every site can read about the hardware, turns it into an ID, and lets you check that the ID is still the same after you have cleared the cookies or, in most browsers, in a private window.
 
@@ -56,3 +57,7 @@ On an address without HTTPS other than `localhost`, browsers hide the memory and
 ## Before you use it on a real site
 
 In the European Union, reading the characteristics of a device to recognize it generally requires the consent of the user, as cookies do. This project is a demonstration, not a ready-made tracking library.
+
+## License
+
+[MIT](LICENSE)
