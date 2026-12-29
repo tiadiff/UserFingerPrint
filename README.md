@@ -1,60 +1,58 @@
-# PrivacyPrint Inspector
+# PrivacyPrint Inspector: a browser fingerprint demo in React
 
-PrivacyPrint Inspector is a hardware-based identity protocol designed to generate a persistent visitor ID based on physical hardware characteristics rather than browser-stored data.
+![React and TypeScript](https://img.shields.io/badge/React-TypeScript-3178C6)
+![Runs in the browser](https://img.shields.io/badge/runs-in%20the%20browser-brightgreen)
 
-## How it Works
+Can a website recognize you without cookies? This page shows it on your own computer. It reads what every site can read about the hardware, turns it into an ID, and lets you check that the ID is still the same after you have cleared the cookies or, in most browsers, in a private window.
 
-The program generates a unique **Hardware Fingerprint** by analyzing and normalizing signals directly from your physical components. Unlike traditional tracking methods, this system focuses on **Hardware Stability**.
+It is made for developers and for people who care about privacy. Everything happens in the page: nothing is stored and nothing is sent.
 
-### Core Identification Signals
-- **Display Physics:** Screen resolution and color depth (Monitor-specific).
-- **GPU Silicon ID:** Normalized WebGL renderer and vendor strings.
-- **CPU Architecture:** Hardware concurrency (core count) and platform info.
-- **System Environment:** Timezone and device memory.
+[Try it](#try-it) · [When the ID stays the same](#when-the-id-stays-the-same) · [How it works](#how-it-works)
 
-### Hardware Normalization
-We implement a normalization layer for GPU strings (e.g., stripping browser-specific prefixes like "ANGLE" or "Direct3D"). This ensures that the generated ID remains consistent even when accessed via different rendering engines or browsers.
+## Try it
 
-## Persistence Features
+You need [Node.js](https://nodejs.org).
 
-The generated ID is designed to be extremely resilient:
+```sh
+git clone https://github.com/tiadiff/UserFingerPrint.git
+cd UserFingerPrint
+npm install
+npm run dev
+```
 
-- **Incognito / Private Mode:** The ID remains the same because it relies on hardware signals that browsers cannot hide or spoof easily in private modes.
-- **Cleared Cookies / LocalStorage:** Since no data is stored in the browser's storage for identification, clearing your cache, cookies, or LocalStorage will **not** change your ID.
-- **Cross-Browser Consistency:** You can switch from **Chrome to Firefox** (or any other browser) on the same machine, and the ID will remain identical thanks to our hardware normalization logic.
+Open `http://localhost:3000`, then open it again in a private window and compare the two IDs. `npm run build` creates a static site in `dist`.
 
-### When does the ID change?
-The identity hash will only change if:
-1. You physically change your **Hardware** (e.g., a new monitor, a new graphics card).
-2. You perform a major **Driver Update** that drastically changes how the hardware identifies itself to the OS.
+## When the ID stays the same
 
----
+| What changes | Same ID? | Why |
+| :--- | :---: | :--- |
+| Cookies and site data are cleared | Yes | Nothing is stored in the browser |
+| Private window in Chrome, Edge or Opera | Yes | The hardware looks the same |
+| Private window in Firefox | No | Since version 145 it [hides the real number of processors](https://www.firefox.com/en-US/blog/fingerprinting-protections/) |
+| VPN | Yes | The IP address is not used |
+| Another browser | Usually no | Firefox and Safari do not tell the memory of the device, and each browser describes the graphics card in its own way |
+| New monitor, graphics card or time zone | No | They are part of the ID |
+| Another PC with the same hardware and settings | Yes | The ID describes a configuration, not a person |
 
-## Installation & Setup
+So it is a strong signal, not a unique identity. Browsers that resist fingerprinting, such as Tor Browser, hide or change these values on purpose.
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (Latest LTS recommended)
+## How it works
 
-### Getting Started
+The function `generateVisitorId` in [`utils/fingerprinting.ts`](utils/fingerprinting.ts) joins these values and computes their SHA-256:
 
-1. **Install Dependencies:**
-   ```bash
-   npm install
-   ```
+| Signal | Source |
+| :--- | :--- |
+| Resolution and color depth | `screen` |
+| Maker and model of the graphics card | WebGL, `WEBGL_debug_renderer_info` |
+| Logical processors | `navigator.hardwareConcurrency` |
+| Memory | `navigator.deviceMemory`, only in Chromium browsers |
+| Platform | `navigator.platform` |
+| Time zone | `Intl.DateTimeFormat` |
 
-2. **Run the Development Server:**
-   ```bash
-   npm run dev
-   ```
+The name of the graphics card is cleaned of words such as ANGLE and Direct3D, which depend on the browser. Canvas, audio and fonts are left out because they change with the version of the browser.
 
-3. **Access the Inspector:**
-   Open your browser to the URL provided by the terminal (usually `http://localhost:5173`).
+On an address without HTTPS other than `localhost`, browsers hide the memory and the SHA-256 function. The page then uses a simpler hash, and the ID is different.
 
----
+## Before you use it on a real site
 
-## Technical Details
-
-The project utilizes a custom `generateVisitorId` utility that aggregates hardware signals and processes them through a robust SHA-256 hashing algorithm (with a DJB2 fallback for insecure contexts).
-
-- **Source Code:** [fingerprinting.ts](./utils/fingerprinting.ts)
-- **App Entry:** [App.tsx](./App.tsx)
+In the European Union, reading the characteristics of a device to recognize it generally requires the consent of the user, as cookies do. This project is a demonstration, not a ready-made tracking library.
